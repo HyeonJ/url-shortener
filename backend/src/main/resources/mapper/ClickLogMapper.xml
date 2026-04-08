@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.shortly.click.mapper.ClickLogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO click_logs (url_id, clicked_at, ip_address, referer, user_agent)
+        VALUES (#{urlId}, NOW(), #{ipAddress}, #{referer}, #{userAgent})
+    </insert>
+
+    <select id="findDailyClicksByUrlId" resultType="com.shortly.click.dto.DailyClick">
+        SELECT DATE(clicked_at) AS date, COUNT(*) AS count
+        FROM click_logs
+        WHERE url_id = #{urlId}
+          AND clicked_at >= NOW() - (#{days} || ' days')::INTERVAL
+        GROUP BY DATE(clicked_at)
+        ORDER BY date DESC
+    </select>
+
+</mapper>

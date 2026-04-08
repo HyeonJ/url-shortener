@@ -1,0 +1,34 @@
+# --- Java / Gradle ---
+backend/build/
+backend/.gradle/
+backend/bin/
+backend/out/
+
+# --- IDE ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# --- Node / Frontend ---
+frontend/node_modules/
+frontend/dist/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Env ---
+.env
+.env.local
+.env.*.local
+
+# --- Logs ---
+*.log
+.claude/

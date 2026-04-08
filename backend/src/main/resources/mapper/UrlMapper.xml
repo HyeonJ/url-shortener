@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.shortly.url.mapper.UrlMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO urls (short_code, original_url, click_count, is_active, expires_at, created_at, updated_at)
+        VALUES (#{shortCode}, #{originalUrl}, 0, TRUE, #{expiresAt}, NOW(), NOW())
+    </insert>
+
+    <select id="findByShortCode" resultType="com.shortly.url.entity.Url">
+        SELECT id, short_code, original_url, click_count, is_active, expires_at, created_at, updated_at
+        FROM urls
+        WHERE short_code = #{shortCode}
+          AND is_active = TRUE
+    </select>
+
+    <select id="findByOriginalUrlAndExpiresAt" resultType="com.shortly.url.entity.Url">
+        SELECT id, short_code, original_url, click_count, is_active, expires_at, created_at, updated_at
+        FROM urls
+        WHERE original_url = #{originalUrl}
+          AND expires_at = #{expiresAt}
+          AND is_active = TRUE
+    </select>
+
+    <select id="findAllActive" resultType="com.shortly.url.entity.Url">
+        SELECT id, short_code, original_url, click_count, is_active, expires_at, created_at, updated_at
+        FROM urls
+        WHERE is_active = TRUE
+        ORDER BY
+        <choose>
+            <when test="sortColumn == 'clickCount'">click_count</when>
+            <when test="sortColumn == 'expiresAt'">expires_at</when>
+            <otherwise>created_at</otherwise>
+        </choose>
+        <choose>
+            <when test="sortDirection == 'asc'">ASC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAllActive" resultType="long">
+        SELECT COUNT(*) FROM urls WHERE is_active = TRUE
+    </select>
+
+    <update id="deactivate">
+        UPDATE urls
+        SET is_active = FALSE, updated_at = NOW()
+        WHERE short_code = #{shortCode}
+          AND is_active = TRUE
+    </update>
+
+    <update id="incrementClickCount">
+        UPDATE urls
+        SET click_count = click_count + 1, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>
